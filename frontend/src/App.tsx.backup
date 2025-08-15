@@ -1,0 +1,244 @@
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { useAuthStore } from './store/authStore';
+import { usePageAnimation, useButtonAnimation, useInputAnimation, useCardAnimation } from './hooks/useAnimations';
+import { LoadingButton, SuccessMessage } from './components/LoadingSpinner';
+import { useState } from 'react';
+import './services/api'; // Force API service initialization
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import HomePage from './pages/HomePage';
+
+// Add debugging console log
+console.log('🎯 App.tsx loaded - Frontend is running!');
+console.log('📍 Current URL:', window.location.href);
+console.log('🔗 API URL from env:', import.meta.env.VITE_API_URL);
+console.log('🌍 All environment variables:', import.meta.env);
+console.log('🔧 Mode:', import.meta.env.MODE);
+console.log('🏠 Base URL:', import.meta.env.BASE_URL);
+
+// Simple test pages first
+function LandingPage() {
+  const pageRef = usePageAnimation('fadeInUp');
+  const loginButtonRef = useButtonAnimation();
+  const signupButtonRef = useButtonAnimation();
+
+  return (
+    <div ref={pageRef} className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+      <div className="text-center max-w-md mx-auto p-8">
+        <div className="mb-8">
+          <h1 className="text-5xl font-bold text-gray-900 mb-4 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+            Twitter Clone
+          </h1> 
+          <p className="text-xl text-gray-600">Welcome to our Twitter-like social platform</p>
+        </div>
+        
+        <div className="space-y-4">
+          <a 
+            href="/login" 
+            ref={loginButtonRef}
+            className="block w-full bg-blue-500 text-white px-8 py-4 rounded-xl font-semibold transition-all duration-300 hover:bg-blue-600 hover:shadow-lg transform hover:-translate-y-1"
+          >
+            Login
+          </a>
+          <a 
+            href="/register" 
+            ref={signupButtonRef}
+            className="block w-full bg-gradient-to-r from-green-500 to-emerald-500 text-white px-8 py-4 rounded-xl font-semibold transition-all duration-300 hover:from-green-600 hover:to-emerald-600 hover:shadow-lg transform hover:-translate-y-1"
+          >
+            Sign Up
+          </a>
+        </div>
+        
+        <div className="mt-8 text-sm text-gray-500">
+          Join thousands of users sharing their thoughts
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const pageRef = usePageAnimation('fadeInRight');
+  const cardRef = useCardAnimation();
+  const nameInputRef = useInputAnimation();
+  const usernameInputRef = useInputAnimation();
+  const emailInputRef = useInputAnimation();
+  const passwordInputRef = useInputAnimation();
+  const [isLoading, setIsLoading] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+
+  const handleRegister = async () => {
+    setIsLoading(true);
+    
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 2500));
+    
+    setIsLoading(false);
+    setShowSuccess(true);
+    
+    // Simulate success feedback
+    nameInputRef.showSuccess();
+    usernameInputRef.showSuccess();
+    emailInputRef.showSuccess();
+    passwordInputRef.showSuccess();
+  };
+
+  return (
+    <div ref={pageRef} className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 flex items-center justify-center p-4">
+      <div ref={cardRef} className="bg-white p-8 rounded-2xl shadow-xl max-w-md w-full backdrop-blur-sm">
+        <div className="text-center mb-8">
+          <h2 className="text-3xl font-bold text-gray-900 mb-2">Join Us</h2>
+          <p className="text-gray-600">Create your account to get started</p>
+        </div>
+        
+        <form className="space-y-5">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Display Name</label>
+            <input 
+              ref={nameInputRef.inputRef}
+              type="text" 
+              placeholder="Your full name" 
+              className="w-full p-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-300"
+            />
+          </div>
+          
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Username</label>
+            <input 
+              ref={usernameInputRef.inputRef}
+              type="text" 
+              placeholder="@username" 
+              className="w-full p-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-300"
+            />
+          </div>
+          
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+            <input 
+              ref={emailInputRef.inputRef}
+              type="email" 
+              placeholder="your@email.com" 
+              className="w-full p-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-300"
+            />
+          </div>
+          
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
+            <input 
+              ref={passwordInputRef.inputRef}
+              type="password" 
+              placeholder="Create a strong password" 
+              className="w-full p-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-300"
+            />
+          </div>
+          
+          <LoadingButton
+            isLoading={isLoading}
+            onClick={handleRegister}
+            className="w-full bg-gradient-to-r from-green-500 to-emerald-500 text-white p-4 rounded-xl font-semibold hover:from-green-600 hover:to-emerald-600 transition-all duration-300 shadow-lg"
+          >
+            Create Account
+          </LoadingButton>
+        </form>
+        
+        <div className="text-center mt-6 space-y-2">
+          <p className="text-gray-600">Already have an account? 
+            <a href="/login" className="text-green-500 hover:text-green-600 font-medium ml-1">Sign in</a>
+          </p>
+          <a href="/" className="inline-block text-gray-500 hover:text-gray-700 transition-colors duration-300">
+            ← Back to home
+          </a>
+        </div>
+      </div>
+      
+      <SuccessMessage
+        message="Account created successfully! Welcome to Twitter Clone!"
+        show={showSuccess}
+        onHide={() => setShowSuccess(false)}
+      />
+    </div>
+  );
+}
+
+function HomePage() {
+  const pageRef = usePageAnimation('scaleIn');
+  const cardRef = useCardAnimation();
+
+  return (
+    <div ref={pageRef} className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
+      <div className="max-w-2xl mx-auto p-6">
+        <div className="mb-8">
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">Home Feed</h1>
+          <p className="text-gray-600">Welcome to your personalized Twitter experience</p>
+        </div>
+        
+        <div ref={cardRef} className="bg-white p-8 rounded-2xl shadow-lg mb-6 border border-gray-100">
+          <div className="flex items-center mb-4">
+            <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
+              <span className="text-white font-bold text-lg">🎉</span>
+            </div>
+            <div className="ml-4">
+              <h3 className="font-bold text-lg text-gray-900">Welcome to your Twitter Clone!</h3>
+              <p className="text-gray-500 text-sm">@twitterclone</p>
+            </div>
+          </div>
+          <p className="text-gray-700 leading-relaxed">
+            This is your personalized feed where you'll see posts from people you follow. 
+            Start by exploring, connecting with others, and sharing your thoughts with the world! 
+            🚀✨
+          </p>
+          <div className="flex items-center justify-between mt-6 text-gray-500 text-sm">
+            <div className="flex space-x-6">
+              <span className="hover:text-red-500 cursor-pointer transition-colors">💝 24</span>
+              <span className="hover:text-green-500 cursor-pointer transition-colors">🔄 12</span>
+              <span className="hover:text-blue-500 cursor-pointer transition-colors">💬 5</span>
+            </div>
+            <span>2 min ago</span>
+          </div>
+        </div>
+        
+        <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-100">
+          <h4 className="font-semibold text-gray-900 mb-3">🚧 Coming Soon</h4>
+          <ul className="space-y-2 text-gray-600">
+            <li className="flex items-center">
+              <span className="w-2 h-2 bg-blue-500 rounded-full mr-3"></span>
+              Real-time tweet feeds
+            </li>
+            <li className="flex items-center">
+              <span className="w-2 h-2 bg-green-500 rounded-full mr-3"></span>
+              User interactions (likes, retweets, comments)
+            </li>
+            <li className="flex items-center">
+              <span className="w-2 h-2 bg-purple-500 rounded-full mr-3"></span>
+              Media uploads and polls
+            </li>
+            <li className="flex items-center">
+              <span className="w-2 h-2 bg-orange-500 rounded-full mr-3"></span>
+              Push notifications
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const { isAuthenticated } = useAuthStore();
+
+  return (
+    <Router>
+      <div className="min-h-screen bg-white">
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={!isAuthenticated ? <LoginPage /> : <Navigate to="/home" replace />} />
+          <Route path="/register" element={!isAuthenticated ? <RegisterPage /> : <Navigate to="/home" replace />} />
+          <Route path="/home" element={isAuthenticated ? <HomePage /> : <Navigate to="/login" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </div>
+    </Router>
+  );
+}
+
+export default App;

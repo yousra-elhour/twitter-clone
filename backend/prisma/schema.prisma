@@ -1,0 +1,210 @@
+// Twitter Clone Database Schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  username    String   @unique
+  displayName String
+  bio         String?
+  avatar      String?
+  banner      String?
+  location    String?
+  website     String?
+  isVerified  Boolean  @default(false)
+  isPrivate   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Auth
+  password String
+
+  // Relationships
+  tweets     Tweet[]
+  likes      Like[]
+  retweets   Retweet[]
+  comments   Comment[]
+  polls      Poll[]
+  pollVotes  PollVote[]
+  
+  // Social
+  following  Follow[] @relation("UserFollowing")
+  followers  Follow[] @relation("UserFollowers")
+  
+  // Notifications
+  sentNotifications     Notification[] @relation("NotificationSender")
+  receivedNotifications Notification[] @relation("NotificationReceiver")
+  
+  // Bookmarks
+  bookmarks Bookmark[]
+
+  @@map("users")
+}
+
+model Tweet {
+  id        String   @id @default(cuid())
+  content   String
+  authorId  String
+  pollId    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Media
+  images String[]
+  videos String[]
+
+  // Engagement
+  likesCount    Int @default(0)
+  retweetsCount Int @default(0)
+  commentsCount Int @default(0)
+
+  // Privacy
+  isPrivate Boolean @default(false)
+
+  // Relationships
+  author    User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  poll      Poll?      @relation(fields: [pollId], references: [id], onDelete: SetNull)
+  likes     Like[]
+  retweets  Retweet[]
+  comments  Comment[]
+  bookmarks Bookmark[]
+
+  @@map("tweets")
+}
+
+model Like {
+  id      String @id @default(cuid())
+  userId  String
+  tweetId String
+
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tweet Tweet @relation(fields: [tweetId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tweetId])
+  @@map("likes")
+}
+
+model Retweet {
+  id      String @id @default(cuid())
+  userId  String
+  tweetId String
+  comment String?
+
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tweet Tweet @relation(fields: [tweetId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tweetId])
+  @@map("retweets")
+}
+
+model Comment {
+  id       String @id @default(cuid())
+  content  String
+  authorId String
+  tweetId  String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  author User  @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  tweet  Tweet @relation(fields: [tweetId], references: [id], onDelete: Cascade)
+
+  @@map("comments")
+}
+
+model Follow {
+  id          String @id @default(cuid())
+  followerId  String
+  followingId String
+
+  createdAt DateTime @default(now())
+
+  follower  User @relation("UserFollowing", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("UserFollowers", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+  @@map("follows")
+}
+
+model Poll {
+  id        String   @id @default(cuid())
+  question  String
+  options   String[]
+  authorId  String
+  expiresAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  author User    @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  votes  PollVote[]
+  tweets Tweet[]
+
+  @@map("polls")
+}
+
+model PollVote {
+  id       String @id @default(cuid())
+  pollId   String
+  userId   String
+  optionId Int
+
+  createdAt DateTime @default(now())
+
+  poll Poll @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([pollId, userId])
+  @@map("poll_votes")
+}
+
+model Notification {
+  id         String           @id @default(cuid())
+  type       NotificationType
+  senderId   String?
+  receiverId String
+  entityId   String? // ID of tweet, follow, etc.
+  message    String
+  isRead     Boolean          @default(false)
+
+  createdAt DateTime @default(now())
+
+  sender   User? @relation("NotificationSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User  @relation("NotificationReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
+
+model Bookmark {
+  id      String @id @default(cuid())
+  userId  String
+  tweetId String
+
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tweet Tweet @relation(fields: [tweetId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tweetId])
+  @@map("bookmarks")
+}
+
+enum NotificationType {
+  LIKE
+  RETWEET
+  COMMENT
+  FOLLOW
+  MENTION
+}
